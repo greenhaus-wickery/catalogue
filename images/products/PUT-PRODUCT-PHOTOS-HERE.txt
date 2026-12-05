@@ -1,0 +1,19 @@
+Put one photo per product in this folder, named exactly:
+
+  day-01.jpg, day-02.jpg, day-03.jpg ... day-24.jpg
+
+Names are case-sensitive once the site is on GitHub: "day-01.JPG" or
+"Day-01.jpg" will NOT match. Use lowercase ".jpg".
+
+Square photos look best in the catalog grid (around 1200 x 1200 px).
+Keep each file under ~1 MB so the site loads quickly on phones.
+
+Using .png or another name instead? Just change the "images" line for that
+product in js/content.js to match.
+
+Want several photos for one product? Add them, e.g. day-01-b.jpg, and list
+them in js/content.js:
+  images: ["images/products/day-01.jpg", "images/products/day-01-b.jpg"]
+
+Until a photo is uploaded, the site shows a woven placeholder automatically.
+You can delete this text file whenever you like.
