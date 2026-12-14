@@ -387,6 +387,8 @@ body.no-scroll { overflow: hidden; }
 .ftr__cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; }
 .ftr h4 { font-size: 13px; font-weight: 400; margin-bottom: 14px; }
 .ftr li { color: var(--muted); margin-bottom: 8px; }
+/* last footer column reads like a card sign-off: greeting, then "With Love," + names */
+.ftr__col:last-child li:nth-child(2) { margin-top: 16px; margin-bottom: 2px; }
 .ftr li a { color: var(--ink); border-bottom: 1px solid var(--line); }
 .ftr li a:hover { border-color: var(--ink); }
 .ftr__mark { text-align: center; font-size: clamp(30px, 6.5vw, 76px); margin: 88px 0 34px; }
