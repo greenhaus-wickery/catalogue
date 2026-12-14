@@ -8,6 +8,7 @@
 
   var CFG = window.WICKERY_CONFIG || {};
   var SITE = window.WICKERY_SITE || {};
+  var TEAM = window.WICKERY_TEAM || {};
   var PRODUCTS = (window.WICKERY_PRODUCTS || []).slice().sort(function (a, b) { return a.day - b.day; });
   var TOTAL = PRODUCTS.length;
   var ACCESS_KEY = "greenhaus-wickery-access";
@@ -77,21 +78,40 @@
   /* ---------- images with automatic placeholders ---------- */
   // If an image file is missing, a woven placeholder appears instead,
   // showing the file name it's expecting.
-  function media(src, alt, label, cls, variant) {
+  // Videos (.mp4 / .mov / .webm) work too.
+  // mode: "slide" = product-page viewer, "thumb" = small thumbnail, otherwise grid/feature.
+  function isVideo(src) { return /\.(mp4|m4v|mov|webm)$/i.test(src || ""); }
+  function media(src, alt, label, cls, variant, mode) {
+    var video = isVideo(src);
     var ph = '<div class="ph' + (variant ? " ph--" + variant : "") + '">' +
       '<span class="ph__label">' + esc(label) + "</span>" +
-      '<span class="ph__note">Photo coming soon</span>' +
+      '<span class="ph__note">' + (video ? "Video" : "Photo") + " coming soon</span>" +
       (src ? '<span class="ph__sub">' + esc(src).replace(/\//g, "/<wbr>") + "</span>" : "") +
       "</div>";
-    // The placeholder sits underneath; the photo covers it once it loads.
-    var img = src
-      ? '<img src="' + esc(src) + '" alt="' + esc(alt) + '" loading="lazy" decoding="async" data-wk>'
-      : "";
-    return '<div class="media ' + (cls || "") + '">' + ph + img + "</div>";
+    var url = src ? esc(encodeURI(src)) : ""; // handles spaces in file names
+    var el = "";
+    if (src && video) {
+      if (mode === "slide") {
+        el = '<video src="' + url + '#t=0.1" controls muted playsinline loop preload="metadata" data-wk></video>';
+      } else if (mode === "thumb") {
+        el = '<video src="' + url + '#t=0.1" muted playsinline preload="metadata" tabindex="-1" data-wk></video>' +
+          '<span class="media__play" aria-hidden="true"></span>';
+      } else {
+        el = '<video src="' + url + '" autoplay muted playsinline loop preload="metadata" data-wk></video>';
+      }
+    } else if (src) {
+      el = '<img src="' + url + '" alt="' + esc(alt) + '" loading="lazy" decoding="async" data-wk>';
+    }
+    // The placeholder sits underneath; the photo/video covers it once it loads.
+    return '<div class="media ' + (cls || "") + (video ? " media--video" : "") + '">' + ph + el + "</div>";
   }
   document.addEventListener("error", function (e) {
     var t = e.target;
-    if (t && t.tagName === "IMG" && t.hasAttribute("data-wk")) t.parentNode.removeChild(t);
+    if (t && (t.tagName === "IMG" || t.tagName === "VIDEO") && t.hasAttribute("data-wk")) {
+      var play = t.parentNode.querySelector(".media__play");
+      if (play) play.parentNode.removeChild(play);
+      t.parentNode.removeChild(t);
+    }
   }, true);
 
   /* ---------- icons ---------- */
@@ -109,7 +129,8 @@
   function headerHTML(overHero) {
     return '<header class="hdr' + (overHero ? " hdr--over" : "") + '" id="hdr">' +
       '<div class="hdr__left"><button class="hdr__btn" id="menu-open" aria-controls="drawer" aria-expanded="false">' +
-        ICON.menu + '<span class="hide-sm">Menu</span></button></div>' +
+        ICON.menu + '<span class="hide-sm">Menu</span></button>' +
+        '<a class="hdr__link hide-sm" href="about.html">About Us</a></div>' +
       '<a class="wordmark hdr__logo" href="catalog.html">' + esc(SITE.COMPANY) + "</a>" +
       '<div class="hdr__right">' +
         '<button class="hdr__icon hide-sm" data-msg="wishlist" aria-label="Wish list">' + ICON.heart + "</button>" +
@@ -132,6 +153,7 @@
         '<button class="drawer__close" data-close>' + ICON.close + "<span>Close</span></button>" +
         '<p class="drawer__collection">' + esc(SITE.COLLECTION) + "</p>" +
         '<a class="drawer__all" href="catalog.html#collection">View the full collection</a>' +
+        '<a class="drawer__all drawer__about" href="about.html">About Us · ' + esc(TEAM.TITLE || "The Team") + "</a>" +
         '<ul class="drawer__list">' + items + "</ul>" +
         '<button class="drawer__exit" id="exit">Exit ' + esc(SITE.COLLECTION) + "</button>" +
       "</nav></div>";
@@ -140,7 +162,11 @@
   function footerHTML() {
     var cols = (SITE.FOOTER_COLUMNS || []).map(function (c) {
       return '<div class="ftr__col"><h4>' + esc(c.title) + "</h4><ul>" +
-        (c.items || []).map(function (i) { return "<li>" + esc(i) + "</li>"; }).join("") + "</ul></div>";
+        (c.items || []).map(function (i) {
+          return typeof i === "object"
+            ? '<li><a href="' + esc(i.href) + '">' + esc(i.text) + "</a></li>"
+            : "<li>" + esc(i) + "</li>";
+        }).join("") + "</ul></div>";
     }).join("");
     return '<footer class="ftr">' +
       '<div class="ftr__cols">' + cols + "</div>" +
@@ -158,9 +184,11 @@
 
     var hero =
       '<section class="hero">' +
-        media(SITE.HERO_IMAGE, SITE.COLLECTION, "Hero image", "media--fill", "dark") +
+        '<div class="hero__bg" style="background-image:url(\'' + esc(encodeURI(SITE.HERO_BACKGROUND || "")) + '\')"></div>' +
         '<div class="hero__text">' +
-          '<p class="eyebrow">' + esc(SITE.HERO_EYEBROW) + "</p>" +
+          '<p class="eyebrow hero__eyebrow">' + String(SITE.HERO_EYEBROW || "").split(" · ").map(function (part) {
+            return '<span class="hero__eyebrow-part">' + esc(part) + "</span>";
+          }).join('<span class="hero__eyebrow-dot"> · </span>') + "</p>" +
           '<h1 class="hero__title">' + esc(SITE.COLLECTION) + "</h1>" +
           '<a class="link-under" href="#collection">' + esc(SITE.HERO_CTA) + "</a>" +
         "</div>" +
@@ -171,7 +199,7 @@
         '<p class="eyebrow">' + esc(SITE.LETTER_EYEBROW) + "</p>" +
         '<h2 class="section-title">' + esc(SITE.LETTER_TITLE) + "</h2>" +
         '<div class="letter__body">' + (SITE.LETTER_HTML || "") + "</div>" +
-        '<p class="letter__sign">' + esc(SITE.LETTER_SIGNATURE) + "</p>" +
+        (SITE.LETTER_SIGNATURE ? '<p class="letter__sign">' + esc(SITE.LETTER_SIGNATURE) + "</p>" : "") +
       "</section>";
 
     var feature = "";
@@ -224,7 +252,25 @@
         note +
       "</section>";
 
-    $("#app").innerHTML = headerHTML(true) + "<main>" + hero + letter + feature + collection + "</main>" + footerHTML();
+    var people = (TEAM.MEMBERS || []).map(function (m) {
+      return '<a class="team-band__person" href="about.html">' +
+        media(m.photo, m.name, m.name, "media--portrait") +
+        '<span class="team-band__name">' + esc(m.name) + "</span>" +
+        '<span class="team-band__role">' + esc(m.title) + "</span>" +
+      "</a>";
+    }).join("");
+    var team = people
+      ? '<section class="team-band reveal">' +
+          '<div class="team-band__text">' +
+            '<p class="eyebrow">About Us</p>' +
+            '<h2 class="section-title">' + esc(TEAM.TITLE) + "</h2>" +
+          "</div>" +
+          '<div class="team-band__people">' + people + "</div>" +
+          '<div class="team-band__cta"><a class="link-under" href="about.html">Meet the Team</a></div>' +
+        "</section>"
+      : "";
+
+    $("#app").innerHTML = headerHTML(true) + "<main>" + hero + letter + feature + collection + team + "</main>" + footerHTML();
   }
 
   /* ---------- product page ---------- */
@@ -255,7 +301,7 @@
     var slides = imgs.map(function (src, i) {
       return '<div class="viewer__slide" role="group" aria-label="Image ' + (i + 1) + " of " + imgs.length + '">' +
         media(src, p.name + (multi ? " — view " + (i + 1) : ""),
-          "Day " + p.day + (multi ? " · View " + (i + 1) : ""), "media--pdp") + "</div>";
+          "Day " + p.day + (multi ? " · View " + (i + 1) : ""), "media--pdp", "", "slide") + "</div>";
     }).join("");
     var gallery =
       '<div class="viewer">' +
@@ -269,9 +315,19 @@
       (multi
         ? '<div class="thumbs">' + imgs.map(function (src, i) {
             return '<button class="thumb' + (i === 0 ? " is-active" : "") + '" data-index="' + i + '" aria-label="Show image ' + (i + 1) + '">' +
-              media(src, "", String(i + 1), "media--thumb") + "</button>";
+              media(src, "", String(i + 1), "media--thumb", "", "thumb") + "</button>";
           }).join("") + "</div>"
         : "");
+
+    // Extra price lines, e.g. Horn of Plenty's individual fruits
+    var options = (p.priceOptions || []).length
+      ? '<ul class="pdp__options">' + p.priceOptions.map(function (o) {
+          return o.price
+            ? "<li><span>" + esc(o.label) + "</span><span>" + esc(o.price) + "</span></li>"
+            : '<li class="pdp__options-note"><span>' + esc(o.label) + "</span></li>";
+        }).join("") + "</ul>"
+      : "";
+    var priceNote = p.priceNote ? '<p class="pdp__price-note">' + esc(p.priceNote) + "</p>" : "";
 
     var details = (p.details || []).length
       ? "<ul>" + p.details.map(function (d) { return "<li>" + esc(d) + "</li>"; }).join("") + "</ul>"
@@ -288,7 +344,7 @@
           '<nav class="crumbs"><a href="catalog.html">' + esc(SITE.COLLECTION) + "</a><span>/</span><span>Day " + p.day + "</span></nav>" +
           '<p class="pdp__ref">' + esc(productRef(p)) + "</p>" +
           '<h1 class="pdp__name">' + esc(p.name) + "</h1>" +
-          '<p class="pdp__price">' + esc(p.price) + "</p>" +
+          (p.price ? '<p class="pdp__price">' + esc(p.price) + "</p>" : "") + priceNote + options +
           (p.tagline ? '<p class="pdp__tagline">' + esc(p.tagline) + "</p>" : "") +
           '<button class="btn btn--dark btn--block" data-cart>Place in Cart</button>' +
           '<p class="pdp__service">Complimentary gift wrapping · Delivered by sleigh</p>' +
@@ -313,6 +369,41 @@
     if (multi) wireViewer(imgs.length);
   }
 
+  /* ---------- about us page ---------- */
+  function renderAbout() {
+    document.title = TEAM.TITLE + " | " + SITE.COMPANY + " " + SITE.COLLECTION;
+    var members = (TEAM.MEMBERS || []).map(function (m) {
+      return '<article class="member reveal">' +
+        media(m.photo, m.name, m.name, "media--portrait member__photo") +
+        '<div class="member__text">' +
+          '<h2 class="member__name">' + esc(m.name) + "</h2>" +
+          '<p class="member__title">' + esc(m.title) + "</p>" +
+          '<p class="member__bio">' + esc(m.bio) + "</p>" +
+        "</div>" +
+      "</article>";
+    }).join("");
+    var body =
+      '<section class="about-hero">' +
+        '<div class="hero__bg" style="background-image:url(\'' + esc(encodeURI(SITE.HERO_BACKGROUND || "")) + '\')"></div>' +
+        '<div class="about-hero__text">' +
+          '<p class="eyebrow">About Us</p>' +
+          '<h1 class="about-hero__title">' + esc(TEAM.TITLE) + "</h1>" +
+        "</div>" +
+      "</section>" +
+      '<section class="team">' + members + "</section>" +
+      (TEAM.REMEMBRANCE_HTML
+        ? '<section class="remembrance reveal">' +
+            '<div class="remembrance__rule"></div>' +
+            '<h2 class="remembrance__title">' + esc(TEAM.REMEMBRANCE_TITLE || "In Remembrance") + "</h2>" +
+            (TEAM.REMEMBRANCE_PHOTO ? media(TEAM.REMEMBRANCE_PHOTO, "Nunzia Green", "Nunzia", "remembrance__photo") : "") +
+            '<div class="remembrance__body">' + TEAM.REMEMBRANCE_HTML + "</div>" +
+          "</section>"
+        : "") +
+      (TEAM.CLOSING ? '<p class="team__closing">' + esc(TEAM.CLOSING) + "</p>" : "") +
+      '<div class="team__back"><a class="link-under" href="catalog.html#collection">Return to the Collection</a></div>';
+    $("#app").innerHTML = headerHTML(false) + '<main class="has-hdr">' + body + "</main>" + footerHTML();
+  }
+
   /* ---------- product image viewer (arrows, thumbnails, swipe) ---------- */
   function wireViewer(count) {
     var track = $("#viewer-track"), counter = $("#viewer-count");
@@ -323,8 +414,14 @@
       track.scrollTo({ left: i * track.clientWidth, behavior: "smooth" });
       mark(i);
     }
+    var slideEls = $all(".viewer__slide");
     function mark(i) {
       current = i;
+      // pause any video that has slid out of view
+      slideEls.forEach(function (s, n) {
+        var v = s.querySelector("video");
+        if (v && n !== i && !v.paused) v.pause();
+      });
       counter.textContent = (i + 1) + " / " + count;
       thumbs.forEach(function (t, n) { t.classList.toggle("is-active", n === i); });
     }
@@ -464,6 +561,7 @@
   if ("IntersectionObserver" in window) document.documentElement.classList.add("js-reveal");
   if (PAGE === "catalog") renderCatalog();
   else if (PAGE === "product") renderProduct();
+  else if (PAGE === "about") renderAbout();
   wireChrome();
   document.body.classList.remove("is-guarded");
 })();

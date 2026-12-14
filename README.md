@@ -6,11 +6,14 @@ A parody luxury holiday catalog: 24 wicker products, one for each Day of Giving.
 index.html        Entry page (promo code)
 catalog.html      The catalog home page
 product.html      Product page (one template for all 24 days: product.html?day=1 ... ?day=24)
+about.html        About Us page (The Team behind GreenHaus)
 css/style.css     All styling
 js/config.js      ⚙️  SETTINGS: promo code, daily-reveal on/off, test date
 js/content.js     ✏️  ALL TEXT + the 24 products (names, prices, descriptions, photo paths)
 js/app.js         The engine (no need to edit)
-images/hero.jpg   (you add) the big photo at the top of the catalog
+images/wicker-background.jpg   the wicker texture at the top of the catalog (included)
+images/team/      (you add) team-photo + one portrait per person (see note in that folder)
+images/equations/ the Candle equations (included)
 images/products/  (you add) day-01.jpg ... day-24.jpg
 ```
 

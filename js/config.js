@@ -16,7 +16,7 @@ window.WICKERY_CONFIG = {
 
   // true  = visitors only enter the code once per device.
   // false = visitors re-enter the code every time they open a new tab/window.
-  REMEMBER_VISITOR: true,
+  REMEMBER_VISITOR: false,
 
 
   /* --- Advent-style daily reveal ------------------------------------ */
