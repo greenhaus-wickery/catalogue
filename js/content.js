@@ -81,7 +81,7 @@ window.WICKERY_TEAM = {
     "<p>GreenHaus lost one of its beloved team members this year. Dan’s mom, Nunzia Green, " +
     "passed away over the summer, and we will miss her dearly this holiday season. She was " +
     "the source of many of our traditions and our love of over-the-top celebrations. She was " +
-    "the inspiration for most of GreenHaus’ culinary ambitions and inspired our tireless " +
+    "the inspiration for most of GreenHaus’ culinary ambitions and model for our tireless " +
     "work ethic.</p>" +
     "<p>Learn more about her <a href=\"https://nunziagreen.github.io/Obituary/\" target=\"_blank\" rel=\"noopener\">here</a>.</p>",
   MEMBERS: [

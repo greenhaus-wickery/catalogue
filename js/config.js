@@ -16,14 +16,14 @@ window.WICKERY_CONFIG = {
 
   // true  = visitors only enter the code once per device.
   // false = visitors re-enter the code every time they open a new tab/window.
-  REMEMBER_VISITOR: false,
+  REMEMBER_VISITOR: true,
 
 
   /* --- Advent-style daily reveal ------------------------------------ */
   // false (default) = all 24 products are always visible. Use this for testing.
   // true            = Dec 1 shows Day 1, Dec 2 shows Days 1–2, ... Dec 24+ shows all.
   //                   Before Dec 1, no products are shown.
-  DATE_LOCK_ENABLED: false,
+  DATE_LOCK_ENABLED: true,
 
   // The December the countdown runs in.
   CATALOG_YEAR: 2026,
