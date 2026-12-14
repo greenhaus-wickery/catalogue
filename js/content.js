@@ -27,10 +27,10 @@ window.WICKERY_SITE = {
     "generations and cultures to take its rightful place in couture and luxury goods.</p>" +
     "<p>Once again, GreenHaus has partnered exclusively with the world’s finest design " +
     "houses to offer you a truly unique holiday gifting experience. Each day, a new item " +
-    "of <em>haute vannerie</em> revealed, like a gift that won’t stop giving. Treat yourself " +
+    "of <em>haute vannerie</em> revealed, like a gift that refuses to stop giving. Treat yourself " +
     "and your loved ones to the unrivaled fragility and tactile awakening of the most " +
     "coveted material of the season.</p>",
-  LETTER_SIGNATURE: "With love, Dan, Bev, Joie & Soleste",
+  LETTER_SIGNATURE: "",   // leave empty for no signature
 
   /* Home page: the product grid */
   COLLECTION_TITLE: "The Collection",
@@ -58,7 +58,7 @@ window.WICKERY_SITE = {
     { title: "Help", items: ["Contact a Wicker Advisor", "FAQ", "Care Instructions: Keep Dry"] },
     { title: "Services", items: ["Personalization", "Repairs & Re-Weaving", "Gift Wrapping"] },
     { title: "About GreenHaus", items: [{ text: "The Team behind GreenHaus", href: "about.html" }, "Our Heritage", "The Wickery Atelier"] },
-    { title: "Season's Greetings", items: ["Merry Christmas and a Happy New Year from all of us."] }
+    { title: "Season’s Greetings", items: ["Joyful Holidays and Happy New Year!", "With Love,", "Bev, Dan, Joie, and Soleste"] }
   ],
   FOOTER_LEGAL: "© 2026 GreenHaus. The GreenHaus team had enough laughs making The Wickery to justify its existence."
 };
@@ -79,9 +79,10 @@ window.WICKERY_TEAM = {
   REMEMBRANCE_PHOTO: "images/team/grandma-wicker Bev.jpeg",
   REMEMBRANCE_HTML:
     "<p>GreenHaus lost one of its beloved team members this year. Dan’s mom, Nunzia Green, " +
-    "passed away over the summer, and we will be missing her dearly this holiday season. " +
-    "She was the inspiration for most of GreenHaus’ culinary ambitions and inspired our " +
-    "tireless work ethic.</p>" +
+    "passed away over the summer, and we will miss her dearly this holiday season. She was " +
+    "the source of many of our traditions and our love of over-the-top celebrations. She was " +
+    "the inspiration for most of GreenHaus’ culinary ambitions and inspired our tireless " +
+    "work ethic.</p>" +
     "<p>Learn more about her <a href=\"https://nunziagreen.github.io/Obituary/\" target=\"_blank\" rel=\"noopener\">here</a>.</p>",
   MEMBERS: [
     {
@@ -93,7 +94,7 @@ window.WICKERY_TEAM = {
     {
       name: "Bev",
       title: "Chief Architect of Forced Festivity",
-      bio: "Bev's start-up began its first clinical trial this year, and now her primary form of exercise is running through airports. She thoroughly enjoyed family trips to Bryce Canyon, Zion, and Singapore this year, when she was awake.",
+      bio: "Bev's start-up began its first clinical trial this year, and now her primary form of exercise is running through airports. She thoroughly enjoyed taking Joie and Soleste to Space Camp in Huntsville, Alabama and family trips to Bryce Canyon, Zion, and Singapore this year, when she was awake.",
       photo: "images/team/bev-wicker Bev.jpeg"
     },
     {
